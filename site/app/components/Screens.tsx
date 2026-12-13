@@ -14,8 +14,8 @@ export default function Screens({ p }: { p: Project }) {
         {p.screens.map((s) => (
           <figure key={s.src}>
             {s.video ? (
-              <video src={s.video} poster={s.src} width={1080} height={280} autoPlay muted loop playsInline
-                preload="metadata" aria-label={s.alt} />
+              <video src={s.video} poster={s.src} width={1080} height={280} controls muted playsInline
+                preload="none" aria-label={s.alt} />
             ) : (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img src={s.src} alt={s.alt} width={1080} height={280} loading="lazy" />

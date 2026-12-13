@@ -8,7 +8,7 @@ export const profile = {
   url: "https://rajatjc.github.io",
   status: "Open to backend and platform roles",
   tagline:
-    "I build the systems behind the screen: multi-tenant SaaS on Kubernetes at IBM, and event-driven services on Kafka and Cassandra.",
+    "At IBM, I build tools that help our team spot when a Maximo deployment gets stuck. After work, I tinker with databases, make Mac apps and occasionally",
   description:
     "Backend and platform engineer at IBM in Toronto. Java, Go, Spring Boot, Kafka, Cassandra and Kubernetes. Builder of lsm-kv, an LSM-tree storage engine in Java.",
 };
@@ -24,22 +24,16 @@ export const socials = [
 ];
 
 export const stats = [
-  { value: 500, suffix: "K+", label: "Kafka events a day under watch by a monitor I built" },
-  { value: 65, suffix: "%", label: "lower lookup latency after a Cassandra schema redesign" },
-  { value: 10, suffix: "+", label: "production Kubernetes clusters shipped to with GitOps" },
-  { value: 3, suffix: " µs", label: "per write in lsm-kv, my storage engine (JMH)" },
+  { value: "500K+", label: "events a day through my Kafka monitor at IBM" },
+  { value: "90%", label: "less alert noise after deduplicating notifications" },
+  { value: "65%", label: "lower lookup latency after redesigning our Cassandra tables" },
+  { value: "3 µs", label: "per write in my Java storage engine, measured with JMH" },
 ];
 
 export const about = [
-  "I'm a software developer at IBM in Markham, on Maximo Small SaaS: a multi-tenant platform that runs Maximo Manage for many customers on Kubernetes and OpenShift. Day to day I write Go and Python services, Helm charts, Terraform and GitOps pipelines, and the tools our SREs use to see the health of every tenant.",
-  "Before that I spent a year and a half on IBM Envizi, building Java and Spring Boot microservices on Kafka and Cassandra for ESG reporting.",
-  "I care about systems that fail safely, APIs that are hard to misuse, and numbers that prove a change worked. Outside work I build things to understand them, like a storage engine and a toy bank, and I solve problems on LeetCode and CodeChef.",
-];
-
-export const now = [
-  { label: "At work", text: "Tenant lifecycle, identity (OIDC) and SRE tooling for Maximo SaaS at IBM." },
-  { label: "Building", text: "Utter, a voice layer for macOS that lives in the MacBook notch." },
-  { label: "Shipping", text: "Loonie Ledger, a demo neobank, one service at a time on GitHub." },
+  "I worked on telecom software in New Delhi, moved to Montréal for my master’s at Concordia and now live in Toronto.",
+  "At IBM Envizi, I worked on a Kafka monitor that needed to catch outages in under a minute. The tricky part was making sure one outage didn’t wake people up over and over. Redis locks and a check for duplicate alerts cut the noise by 90%.",
+  "These days I work on Maximo. I write Go and Python services to set up customer environments, move them between groups and show our SREs where a deployment stalled.",
 ];
 
 export const education = [
@@ -145,7 +139,6 @@ export type Project = {
   demo?: string;
   demoLabel?: string;
   demoNote?: string;
-  badge?: string;
   metrics?: { value: string; label: string }[];
   // Screenshots in public/, 400 × 760. href opens the game on that item.
   shots?: { src: string; alt: string; caption: string; href: string }[];
@@ -160,19 +153,18 @@ export const featured: Project[] = [
   {
     name: "Utter",
     blurb:
-      "A voice layer for macOS that lives in the MacBook notch. Hold a key and talk, and polished text appears in whatever app you're typing in. Or hold another key and tell your Mac what to do.",
+      "I wanted to dictate straight into whichever Mac app I had open. Hold a key, talk and let go. Utter cleans up false starts and types the result at the cursor.",
     points: [
-      "Speech is transcribed on the Mac by Whisper large-v3-turbo on Apple's MLX, in a local sidecar locked to the app with a per-launch token. No audio leaves the machine.",
-      "Apple's on-device model cleans up each dictation: fillers, false starts, punctuation, and the tone of the app you're in. A guard throws out any output where the model answered the dictation instead of cleaning it.",
-      "A notch \"dynamic island\" in SwiftUI and AppKit: invisible when idle, it opens into an orb of five overlapping rim-lit blobs that swell with your voice and jolt when you start speaking. Voice commands can act on your Mac, and shell commands wait for an explicit Run.",
+      "Whisper runs locally on Apple silicon with MLX. Audio stays on the Mac.",
+      "A second model edits the transcript. If it tries to answer a dictated question, Utter discards the edit.",
+      "The notch shows when Utter is listening. Voice commands that run in Terminal need a separate confirmation.",
     ],
     metrics: [
       { value: "0.6 s", label: "to transcribe a 7-second dictation, on device" },
-      { value: "3 MB", label: "app download; the speech model installs itself" },
+      { value: "3 MB", label: "app download before the speech model installs" },
     ],
     tech: ["Swift", "SwiftUI", "AppKit", "Whisper", "MLX", "Apple Foundation Models", "Python"],
     repo: "https://github.com/rajatjc/utter",
-    badge: "New",
     screens: [
       { src: "/projects/utter/listening.jpg", video: "/projects/utter/dictation.mp4", alt: "A dictation in the notch: five glowing outlined blobs and a waveform move with the voice and jolt when speech starts, then Polishing, then a green check", caption: "A dictation: the orb and waveform move with your voice" },
       { src: "/projects/utter/polishing.jpg", alt: "The notch island showing Polishing with three animated dots", caption: "Whisper transcribes on device, then the text is cleaned up" },
@@ -183,7 +175,7 @@ export const featured: Project[] = [
   {
     name: "Kaleido TV",
     blurb:
-      "Free live TV for Mac, iPhone and iPad in one native SwiftUI app. Legitimate free channels are sorted into Football, Tennis, Cricket, News, Movies, Kids and more, from a dozen countries or the whole world, and any paid IPTV service you add plays alongside them.",
+      "I built a SwiftUI player for Mac, iPhone and iPad. The hard part was figuring out which channels would actually play from where I was watching.",
     points: [
       "A background checker loads a real piece of video from every free channel, so streams blocked in your country show as offline and working ones move to the front.",
       "Playback on Apple's AVFoundation reconnects by itself after 2, 5, then 10 seconds, falls back to backup streams, and keeps trying for up to 3 minutes.",
@@ -197,7 +189,7 @@ export const featured: Project[] = [
       {
         src: "/projects/kaleido-tv/home.jpg",
         alt: "Kaleido TV on a Mac: category tabs across the top, a large featured banner for a movie channel, and a row of colourful football channel cards marked LIVE",
-        caption: "Home: a rotating featured banner and a row per category",
+        caption: "Channel guide on macOS",
         width: 1800,
         height: 1006,
       },
@@ -206,7 +198,7 @@ export const featured: Project[] = [
   {
     name: "lsm-kv",
     blurb:
-      "A log-structured merge-tree key-value store, built from scratch in Java 21. It's the storage design behind Cassandra, RocksDB and LevelDB.",
+      "Working with Cassandra made me curious about what happens between a write and a read. I built a small LSM-tree database in Java 21 to follow a key all the way to disk.",
     points: [
       "CRC-checked write-ahead log with crash recovery. Replay stops cleanly at a torn tail.",
       "Memory-mapped SSTables with sparse indexes and Bloom filters, plus size-tiered compaction through a streaming k-way merge.",
@@ -224,20 +216,19 @@ export const featured: Project[] = [
   {
     name: "Loonie Ledger",
     blurb:
-      "A demo Canadian neobank: three services in three languages that never call each other. Every transfer is checked for fraud and compliance before any money moves.",
+      "What happens if you split a $10,500 transfer into three payments? I built a demo bank with separate payments, fraud and compliance services. Try the three-transfer scenario to see when the money gets held.",
     points: [
-      "Java and Spring Boot payments service with a double-entry ledger and a transactional outbox, so no event is ever lost.",
+      "Java and Spring Boot payments service that saves the double-entry ledger and outgoing event in one transaction.",
       "Python fraud scoring and Node.js compliance consume Redis Streams consumer groups: at-least-once delivery, idempotent handlers.",
       "SHA-256 hash-chained audit log, and a browser ops console that runs kubectl, redis-cli and psql against the live system.",
     ],
     tech: ["Java 21", "Spring Boot", "Python", "FastAPI", "TypeScript", "Redis Streams", "PostgreSQL", "Kubernetes"],
     repo: "https://github.com/rajatjc/loonie-ledger",
-    badge: "Publishing now",
   },
   {
     name: "Happy Peeler",
     blurb:
-      "A free browser game. A blade sweeps across the board, and you tap to shave strips off fruit, vegetables, gadgets and planets. Clear every bit of skin in five peels or fewer.",
+      "I made a game about peeling an avocado in five moves. Then I added a phone screen protector and the clouds around Earth. Tap as the blade sweeps past.",
     points: [
       "Fruit, gadgets, stickers and planets, all drawn on a 2D canvas with Path2D, at five motion levels from still to wild. No framework or game engine.",
       "Each run is scored by counting the skin pixels left on the canvas, so the result matches exactly what the player sees.",
@@ -276,7 +267,7 @@ export const moreProjects: Project[] = [
 ];
 
 export const skills = [
-  { group: "Languages", items: ["Java", "Go", "Python", "TypeScript", "SQL", "Scala", "C++", "Bash"] },
+  { group: "Languages", items: ["Java", "Go", "Python", "Swift", "TypeScript", "SQL", "Scala", "C++", "Bash"] },
   { group: "Backend", items: ["Spring Boot", "FastAPI", "Flask", "Node.js", "REST", "Kafka", "Redis Streams"] },
   { group: "Data", items: ["Cassandra", "PostgreSQL", "Db2", "MySQL", "MongoDB", "Redis", "DynamoDB"] },
   {

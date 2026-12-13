@@ -1,44 +1,27 @@
-name: Deploy to GitHub Pages
+name: Verify portfolio
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-
-      - name: Prepare deployment (root + old-portfolio)
-        run: |
-          mkdir -p deploy
-          rsync -a --exclude='.git' --exclude='.github' --exclude='site' --exclude='scripts' --exclude='README.md' --exclude='.gitignore' --exclude='PORTFOLIO_REVIEW_CHECKLIST.md' . deploy/
-          cp -r old-portfolio deploy/
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+      - uses: actions/checkout@v7
         with:
-          path: deploy
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+        working-directory: site
+      - run: npm run lint && npm run build && npm run check-export && npm run check-pages
+        working-directory: site

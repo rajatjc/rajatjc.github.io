@@ -80,10 +80,12 @@ export default function LsmPlayground() {
   const [marks, setMarks] = useState<Record<number, Mark>>({});
   const [memHit, setMemHit] = useState<string | null>(null);
   const [compacting, setCompacting] = useState(false);
-  const timers = useRef<number[]>([]);
-
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const later = (fn: () => void, ms: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(fn, ms);
+  };
 
   const commit = (next: State) => {
     setMarks({});
@@ -148,7 +150,7 @@ export default function LsmPlayground() {
     }, 2200);
   };
 
-  const onEnter = (e: React.KeyboardEvent) => e.key === "Enter" && doPut();
+  const onEnter = (e: React.KeyboardEvent) => e.key === "Enter" && !compacting && doPut();
 
   return (
     <div className="panel" aria-label="LSM tree playground">
@@ -163,7 +165,7 @@ export default function LsmPlayground() {
         <button className="tbtn" onClick={doGet} disabled={compacting}>GET</button>
         <button className="tbtn" onClick={doDel} disabled={compacting}>DELETE</button>
         <button className="tbtn" onClick={doRandom} disabled={compacting} title="Write three random keys">+3 random</button>
-        <button className="tbtn" onClick={() => (setMarks({}), setS(seed()))} disabled={compacting}>reset</button>
+        <button className="tbtn" onClick={() => commit(seed())} disabled={compacting}>reset</button>
       </div>
 
       <div className="lane">

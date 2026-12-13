@@ -1,36 +1,21 @@
-# rajatjc.github.io
+# Rajat Sharma’s portfolio
 
-Personal portfolio and resume, hosted on GitHub Pages.
+[rajatjc.github.io](https://rajatjc.github.io) runs on GitHub Pages. Edit the Next.js app in `site/`. GitHub Pages publishes the generated root files from `main`. Keep `.nojekyll` so Pages serves `_next/`. The archive is still available at `/old-portfolio/`.
 
-## Repository structure
+## Development
 
-| Folder / file   | Purpose |
-|-----------------|--------|
-| **`site/`**     | Source of the portfolio (Next.js, static export). Not deployed itself. |
-| **Root**        | Built portfolio (index.html, _next/, resume.pdf, og.png, etc.), generated from `site/`. Deployed to the root of https://rajatjc.github.io. |
-| **`old-portfolio/`** | Backup of the previous HTML/CSS/JS site. Available at https://rajatjc.github.io/old-portfolio/. |
-| **`README.md`** | This file. |
-
-## Editing the site
-
-- All text (experience, projects, skills, links) is in `site/app/data.ts`. Keep it in sync with the résumé.
-- Interactive pieces live in `site/app/components/`: the cursor, the hero terminal, the lsm-kv playground and the Loonie Ledger simulator.
-- Replace the résumé at `site/public/resume.pdf`.
-- `site/tools/og.html` is the source of the link-preview image (`og.png`); the command to regenerate it is at the top of that file.
-
-## Updating the live site
+Use Node 22 and run these commands from the repository root.
 
 ```sh
 cd site
-npm install            # first time only
-npm run dev            # preview at http://localhost:3000
-npm run publish-site   # build, then copy site/out/ to the repo root
+npm ci
+npm run dev
 ```
 
-Then commit and push to `main`. GitHub Actions deploys the root files and `old-portfolio/` to GitHub Pages.
-`publish-site` only replaces files it published last time (listed in `site/.published.json`), so nothing else at the root is touched.
+Update the profile, projects and career history in `app/data.ts`. Keep project names in sync with `app/page.tsx`. Replace the résumé in `public/resume.pdf`. Its content hash updates all résumé links. The terminal and interactive demos live in `app/components/`. The social preview source is `tools/og.html`.
 
-## GitHub Pages
+## Checks and deployment
 
-- **Source must be GitHub Actions** (`.github/workflows/deploy-pages.yml`) so the site is deployed at the root. If you see unstyled text (“RS”, “AboutSkillsExperience…”), **Settings → Pages → Build and deployment → Source** must be **GitHub Actions**, not “Deploy from a branch”.
-- After changing the source or pushing, wait for the workflow to finish under the **Actions** tab, then hard-refresh the site (Ctrl+Shift+R) or try in an incognito window.
+Run `npm run lint && npm run publish-site` in `site/` to check types, build the static export, check local resources and anchors, and refresh the root snapshot. The snapshot file list lives in `.published.json`.
+
+Commit both source changes and the refreshed snapshot. GitHub Actions checks a fresh build and the committed Pages files on pull requests and pushes to main. To run the root checks locally, use `npm run check-pages`. The built-in Pages deployment runs independently of those checks. Keep the Pages source set to **Deploy from a branch**, **main**, **/ (root)**.

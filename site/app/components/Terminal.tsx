@@ -85,12 +85,12 @@ function run(input: string): Line[] | "clear" {
     case "cd": {
       const target = arg.replace(/[/.]/g, "");
       if (!target || target === "~") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "auto" });
         return [];
       }
       const el = sections.includes(target) ? document.getElementById(target) : null;
       if (!el) return [{ kind: "err", text: `${cmd}: no such section: ${arg}. Try: ls` }];
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: "auto" });
       return [out(`→ ${target}`)];
     }
     case "date":
@@ -107,9 +107,10 @@ function run(input: string): Line[] | "clear" {
 }
 
 export default function Terminal() {
-  const [lines, setLines] = useState<Line[]>([]);
+  const [lines, setLines] = useState<Line[]>(() => [
+    { kind: "cmd", text: "whoami" }, ...(run("whoami") as Line[]),
+  ]);
   const [value, setValue] = useState("");
-  const [busy, setBusy] = useState(true);
   const history = useRef<string[]>([]);
   const hIndex = useRef(-1);
   const body = useRef<HTMLDivElement>(null);
@@ -124,29 +125,6 @@ export default function Terminal() {
     if (result === "clear") setLines([]);
     else setLines((l) => [...l, { kind: "cmd", text: cmd }, ...result]);
   };
-
-  // Types `whoami` once on load, so visitors see the terminal is live.
-  useEffect(() => {
-    const intro = "whoami";
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setLines([{ kind: "cmd", text: intro }, ...(run(intro) as Line[])]);
-      setBusy(false);
-      return;
-    }
-    let i = 0;
-    let timer = window.setTimeout(function type() {
-      i++;
-      setValue(intro.slice(0, i));
-      if (i < intro.length) timer = window.setTimeout(type, 90);
-      else
-        timer = window.setTimeout(() => {
-          setValue("");
-          setLines([{ kind: "cmd", text: intro }, ...(run(intro) as Line[])]);
-          setBusy(false);
-        }, 350);
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     if (body.current) body.current.scrollTop = body.current.scrollHeight;
@@ -165,7 +143,7 @@ export default function Terminal() {
       const parts = value.split(" ");
       const pool = parts.length > 1 ? (["open"].includes(parts[0]) ? allProjects.map((p) => slug(p.name)) : sections) : names;
       const match = pool.find((n) => n.startsWith(parts[parts.length - 1].toLowerCase()));
-      if (match && value) {
+      if (match && !e.shiftKey && parts.at(-1) && match !== parts.at(-1)) {
         e.preventDefault();
         parts[parts.length - 1] = match;
         setValue(parts.join(" ") + (parts.length === 1 ? " " : ""));
@@ -177,7 +155,6 @@ export default function Terminal() {
   };
 
   const hint = (cmd: string) => {
-    if (busy) return;
     exec(cmd);
     input.current?.focus({ preventScroll: true });
   };
@@ -215,18 +192,17 @@ export default function Terminal() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKey}
-            readOnly={busy}
             aria-label="Terminal command"
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            placeholder={busy ? "" : "type help"}
+            placeholder="type help"
           />
         </div>
       </div>
       <div className="term-hints">
         {["help", "projects", "experience", "contact", "sudo hire-me"].map((c) => (
-          <button key={c} onClick={() => hint(c)} disabled={busy}>
+          <button key={c} onClick={() => hint(c)}>
             {c}
           </button>
         ))}

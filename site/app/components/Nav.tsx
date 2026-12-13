@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { resumeUrl } from "../data";
 
 const links = [
-  { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
+  { id: "about", label: "About" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
@@ -13,6 +13,7 @@ const links = [
 
 export default function Nav() {
   const [active, setActive] = useState("");
+  const menu = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -39,10 +40,26 @@ export default function Nav() {
 
   return (
     <header className={`nav${scrolled ? " scrolled" : ""}`}>
-      <nav className="wrap nav-inner" aria-label="Main">
-        <a href="#top" className="logo" aria-label="Rajat Sharma, back to top">
+      <nav className="wrap nav-inner" aria-label="Main"
+        onKeyDown={e => {
+          if (open && e.key === "Escape") {
+            setOpen(false);
+            menu.current?.focus();
+          }
+        }}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+      >
+        <a href="#top" onClick={() => setOpen(false)} className="logo" aria-label="Rajat Sharma, back to top">
           rajat<span>.</span>
         </a>
+        <div className="nav-right">
+          <a href={resumeUrl} className="btn btn-sm" target="_blank" rel="noopener">
+            Résumé
+          </a>
+          <button ref={menu} className="menu-btn" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen((o) => !o)}>
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
         <ul className={`nav-links${open ? " open" : ""}`} id="nav-links">
           {links.map((l) => (
             <li key={l.id}>
@@ -52,14 +69,6 @@ export default function Nav() {
             </li>
           ))}
         </ul>
-        <div className="nav-right">
-          <a href={resumeUrl} className="btn btn-sm" target="_blank" rel="noopener">
-            Résumé
-          </a>
-          <button className="menu-btn" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen((o) => !o)}>
-            {open ? "Close" : "Menu"}
-          </button>
-        </div>
       </nav>
     </header>
   );

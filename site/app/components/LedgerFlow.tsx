@@ -56,7 +56,10 @@ export default function LedgerFlow() {
   const [running, setRunning] = useState(false);
   const hist = useRef<Transfer[]>([]);
   const alive = useRef(true);
-  useEffect(() => () => void (alive.current = false), []);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
 
   const play = async (sends: { to: string; amount: number }[]) => {
     const fast = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;

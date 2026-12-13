@@ -1,7 +1,5 @@
 import AppWindow from "./components/AppWindow";
 import CopyEmail from "./components/CopyEmail";
-import Cursor from "./components/Cursor";
-import Effects from "./components/Effects";
 import ExperienceTabs from "./components/ExperienceTabs";
 import LedgerFlow from "./components/LedgerFlow";
 import LsmPlayground from "./components/LsmPlayground";
@@ -9,14 +7,12 @@ import Nav from "./components/Nav";
 import Screens from "./components/Screens";
 import Shots from "./components/Shots";
 import Terminal from "./components/Terminal";
-import Typer from "./components/Typer";
 import {
   about,
   achievements,
   education,
   featured,
   moreProjects,
-  now,
   profile,
   resumeUrl,
   skills,
@@ -24,8 +20,6 @@ import {
   stats,
   type Project,
 } from "./data";
-
-const updated = new Date().toLocaleDateString("en-CA", { month: "long", year: "numeric" });
 
 function ProjectLinks({ p }: { p: Project }) {
   return (
@@ -47,12 +41,9 @@ function ProjectLinks({ p }: { p: Project }) {
 
 function Feature({ p, children }: { p: Project; children: React.ReactNode }) {
   return (
-    <article className="feature spot reveal">
+    <article className="feature" id={p.name.toLowerCase().replaceAll(" ", "-")}>
       <div>
-        <h3>
-          {p.name}
-          {p.badge && <span className="badge">{p.badge}</span>}
-        </h3>
+        <h3>{p.name}</h3>
         <p className="blurb">{p.blurb}</p>
         {p.metrics && (
           <div className="metrics">
@@ -64,12 +55,15 @@ function Feature({ p, children }: { p: Project; children: React.ReactNode }) {
             ))}
           </div>
         )}
-        <ul className="ticks">
-          {p.points?.map((pt) => <li key={pt}>{pt}</li>)}
-        </ul>
-        <ul className="chips" aria-label="Technologies">
-          {p.tech.map((t) => <li className="chip" key={t}>{t}</li>)}
-        </ul>
+        <details className="implementation">
+          <summary>How I built {p.name}</summary>
+          <ul className="ticks">
+            {p.points?.map((pt) => <li key={pt}>{pt}</li>)}
+          </ul>
+          <ul className="chips" aria-label="Technologies">
+            {p.tech.map((t) => <li className="chip" key={t}>{t}</li>)}
+          </ul>
+        </details>
         <ProjectLinks p={p} />
       </div>
       {children}
@@ -95,8 +89,6 @@ export default function Home() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <Cursor />
-      <Effects />
       <Nav />
 
       <main id="main">
@@ -108,26 +100,19 @@ export default function Home() {
                 <span className="pulse" aria-hidden="true" />
                 {profile.status}
               </div>
-              <h1>
-                Rajat
-                <br />
-                Sharma
-              </h1>
-              <Typer phrases={["backend & platform engineer", "software developer @ IBM", "Java · Go · Kafka · Kubernetes"]} />
-              <p className="tagline">
-                I build the systems behind the screen: <strong>multi-tenant SaaS on Kubernetes</strong> at IBM, and{" "}
-                <strong>event-driven services</strong> on Kafka and Cassandra.
-              </p>
+              <h1>{profile.name}<span>.</span></h1>
+              <p className="role">{profile.role} · IBM</p>
+              <p className="tagline">{profile.tagline} <a href="#happy-peeler">peel a planet</a>.</p>
               <div className="hero-ctas">
                 <a className="btn btn-primary" href="#projects">
-                  See my work <span aria-hidden="true">↓</span>
+                  Try the demos <span aria-hidden="true">↓</span>
                 </a>
                 <a className="btn" href={resumeUrl} target="_blank" rel="noopener">
                   Résumé (PDF) <span className="arrow">↗</span>
                 </a>
               </div>
               <div className="hero-meta">
-                <span>📍 {profile.location}</span>
+                <span>{profile.location}</span>
                 {socials.slice(0, 2).map((s) => (
                   <a key={s.label} href={s.href} target="_blank" rel="noopener">
                     {s.label} ↗
@@ -135,86 +120,56 @@ export default function Home() {
                 ))}
               </div>
             </div>
-            <Terminal />
+            <figure className="portrait">
+              <img src="/profile.jpg" alt="Rajat Sharma" width={642} height={642} fetchPriority="high" />
+              <figcaption>New Delhi <span>→</span> Montréal <span>→</span> Toronto</figcaption>
+            </figure>
           </div>
         </section>
 
         {/* ---------- Stats ---------- */}
         <div className="wrap">
-          <div className="stats reveal">
+          <div className="stats">
             {stats.map((s) => (
               <div className="stat" key={s.label}>
-                <b data-count={s.value} data-suffix={s.suffix}>
-                  {s.value}
-                  {s.suffix}
-                </b>
+                <b>{s.value}</b>
                 <span>{s.label}</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* ---------- About ---------- */}
-        <section className="section" id="about">
-          <div className="wrap">
-            <p className="eyebrow">01 · about</p>
-            <h2 className="h2 reveal">Reliable systems, measured results.</h2>
-            <div className="about-grid">
-              <figure className="photo reveal" style={{ margin: 0 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/profile.jpg" alt="Rajat Sharma" width={642} height={642} loading="lazy" />
-                <figcaption>Toronto, ON</figcaption>
-              </figure>
-              <div className="about-text reveal">
-                {about.map((p) => <p key={p}>{p}</p>)}
-                <div className="cards-3">
-                  {now.map((n) => (
-                    <div className="mini" key={n.label}>
-                      <small>{n.label}</small>
-                      <p>{n.text}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="edu">
-                  {education.map((e) => (
-                    <div className="mini" key={e.school}>
-                      <small>{e.dates} · {e.place}</small>
-                      <b>{e.degree}</b>
-                      <p>{e.school} · {e.detail}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ---------- Projects ---------- */}
         <section className="section" id="projects">
           <div className="wrap">
-            <p className="eyebrow">02 · projects</p>
-            <h2 className="h2 reveal">Things I&apos;ve built to understand them.</h2>
-            <p className="lede reveal">Two native Apple apps, two projects you can play with right here, and a game that&apos;s live on its own domain. Each browser demo is a small model of the real system.</p>
-            <Feature p={utter}>
-              <Screens p={utter} />
-            </Feature>
-            <Feature p={kaleido}>
-              <AppWindow p={kaleido} />
-            </Feature>
+            <p className="eyebrow">01 · projects</p>
+            <h2 className="h2">Things I’ve built.</h2>
+            <p className="lede">Try the database and bank simulations right here. Both run in your browser with sample data.</p>
+            <nav className="project-index" aria-label="Jump to a project">
+              {[lsm, ledger, utter, kaleido, peeler].map(p => (
+                <a key={p.name} href={`#${p.name.toLowerCase().replaceAll(" ", "-")}`}>{p.name} ↓</a>
+              ))}
+            </nav>
             <Feature p={lsm}>
               <LsmPlayground />
             </Feature>
             <Feature p={ledger}>
               <LedgerFlow />
             </Feature>
+            <Feature p={utter}>
+              <Screens p={utter} />
+            </Feature>
+            <Feature p={kaleido}>
+              <AppWindow p={kaleido} />
+            </Feature>
             <Feature p={peeler}>
               <Shots p={peeler} />
             </Feature>
 
-            <h3 className="sub-h reveal">Earlier work</h3>
+            <h3 className="sub-h">Earlier work</h3>
             <div className="grid-2">
               {moreProjects.map((p) => (
-                <a className="card spot reveal" key={p.name} href={p.repo} target="_blank" rel="noopener">
+                <a className="card" key={p.name} href={p.repo} target="_blank" rel="noopener">
                   <h4>
                     {p.name} <span className="arrow" aria-hidden="true">↗</span>
                   </h4>
@@ -228,15 +183,36 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ---------- About ---------- */}
+        <section className="section" id="about">
+          <div className="wrap">
+            <p className="eyebrow">02 · about</p>
+            <h2 className="h2">From New Delhi to Toronto.</h2>
+            <div className="about-grid">
+              <div className="about-text">
+                {about.map((p) => <p key={p}>{p}</p>)}
+                <div className="edu">
+                  {education.map((e) => (
+                    <div className="mini" key={e.school}>
+                      <small>{e.dates} · {e.place}</small>
+                      <b>{e.degree}</b>
+                      <p>{e.school} · {e.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <Terminal />
+            </div>
+          </div>
+        </section>
+
         {/* ---------- Experience ---------- */}
         <section className="section" id="experience">
           <div className="wrap">
             <p className="eyebrow">03 · experience</p>
-            <h2 className="h2 reveal">Six years of backend work.</h2>
-            <p className="lede reveal">From telecom network management to ESG reporting to multi-tenant SaaS. Pick a role to see what I did there.</p>
-            <div className="reveal">
-              <ExperienceTabs />
-            </div>
+            <h2 className="h2">Where I’ve worked.</h2>
+            <p className="lede">From telecom network management to ESG reporting to multi-tenant SaaS. Pick a role to see what I did there.</p>
+            <ExperienceTabs />
           </div>
         </section>
 
@@ -244,11 +220,11 @@ export default function Home() {
         <section className="section" id="skills">
           <div className="wrap">
             <p className="eyebrow">04 · skills</p>
-            <h2 className="h2 reveal">What I work with.</h2>
-            <p className="lede reveal">Tools I&apos;ve used in production or in the projects above.</p>
+            <h2 className="h2">What I work with.</h2>
+            <p className="lede">Tools I&apos;ve used in production or in the projects above.</p>
             <div className="skills">
               {skills.map((s) => (
-                <div className="skill-card spot reveal" key={s.group}>
+                <div className="skill-card" key={s.group}>
                   <h4>{s.group}</h4>
                   <ul className="chips">
                     {s.items.map((i) => <li className="chip" key={i}>{i}</li>)}
@@ -257,7 +233,7 @@ export default function Home() {
               ))}
             </div>
 
-            <h3 className="sub-h reveal">Competitive programming &amp; awards</h3>
+            <h3 className="sub-h">Competitive programming &amp; awards</h3>
             <div className="ach">
               {achievements.map((a) => {
                 const inner = (
@@ -268,11 +244,11 @@ export default function Home() {
                   </>
                 );
                 return a.href ? (
-                  <a key={a.label} href={a.href} target="_blank" rel="noopener" className="reveal">
+                  <a key={a.label} href={a.href} target="_blank" rel="noopener">
                     {inner}
                   </a>
                 ) : (
-                  <div key={a.label} className="a reveal">
+                  <div key={a.label} className="a">
                     {inner}
                   </div>
                 );
@@ -283,9 +259,9 @@ export default function Home() {
 
         {/* ---------- Contact ---------- */}
         <section className="contact" id="contact">
-          <div className="wrap reveal">
+          <div className="wrap">
             <p className="eyebrow">05 · contact</p>
-            <h2 className="h2">Let&apos;s build something reliable.</h2>
+            <h2 className="h2">Get in touch.</h2>
             <p className="lede">
               I&apos;m open to backend and platform roles in Toronto or remote. Email is the fastest way to reach me, and LinkedIn works too.
             </p>
@@ -312,7 +288,7 @@ export default function Home() {
         <div className="wrap">
           <span>© {new Date().getFullYear()} {profile.name}. Built with Next.js.</span>
           <span>
-            Updated {updated} · <a href="/old-portfolio/">Old site</a>
+            <a href="#top">Back to top ↑</a>
           </span>
         </div>
       </footer>
