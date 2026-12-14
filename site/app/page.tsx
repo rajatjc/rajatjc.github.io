@@ -9,7 +9,7 @@ import Shots from "./components/Shots";
 import Terminal from "./components/Terminal";
 import {
   about,
-  achievements,
+  codingProfiles,
   education,
   featured,
   moreProjects,
@@ -17,7 +17,7 @@ import {
   resumeUrl,
   skills,
   socials,
-  stats,
+  stories,
   type Project,
 } from "./data";
 
@@ -45,24 +45,19 @@ function Feature({ p, children }: { p: Project; children: React.ReactNode }) {
       <div>
         <h3>{p.name}</h3>
         <p className="blurb">{p.blurb}</p>
-        {p.metrics && (
-          <div className="metrics">
-            {p.metrics.map((m) => (
-              <div key={m.label}>
-                <b>{m.value}</b>
-                <span>{m.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
         <details className="implementation">
-          <summary>How I built {p.name}</summary>
+          <summary>How {p.name} works</summary>
           <ul className="ticks">
             {p.points?.map((pt) => <li key={pt}>{pt}</li>)}
           </ul>
           <ul className="chips" aria-label="Technologies">
             {p.tech.map((t) => <li className="chip" key={t}>{t}</li>)}
           </ul>
+          {p.benchmark && (
+            <a className="benchmark" href={p.benchmark.url} target="_blank" rel="noopener">
+              {p.benchmark.label} ↗
+            </a>
+          )}
         </details>
         <ProjectLinks p={p} />
       </div>
@@ -105,7 +100,7 @@ export default function Home() {
               <p className="tagline">{profile.tagline} <a href="#happy-peeler">peel a planet</a>.</p>
               <div className="hero-ctas">
                 <a className="btn btn-primary" href="#projects">
-                  Try the demos <span aria-hidden="true">↓</span>
+                  See my projects <span aria-hidden="true">↓</span>
                 </a>
                 <a className="btn" href={resumeUrl} target="_blank" rel="noopener">
                   Résumé (PDF) <span className="arrow">↗</span>
@@ -127,37 +122,37 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- Stats ---------- */}
-        <div className="wrap">
-          <div className="stats">
-            {stats.map((s) => (
-              <div className="stat" key={s.label}>
-                <b>{s.value}</b>
-                <span>{s.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <section className="wrap stories" aria-label="Problems I’ve worked on">
+          {stories.map((story) => (
+            <details key={story.topic}>
+              <summary>
+                <span>{story.topic}</span>
+                {story.question}
+              </summary>
+              <p>{story.answer}</p>
+            </details>
+          ))}
+        </section>
 
         {/* ---------- Projects ---------- */}
         <section className="section" id="projects">
           <div className="wrap">
             <p className="eyebrow">01 · projects</p>
             <h2 className="h2">Things I’ve built.</h2>
-            <p className="lede">Try the database and bank simulations right here. Both run in your browser with sample data.</p>
+            <p className="lede">Try sending a payment in Loonie Ledger or writing a key in lsm-kv. Both demos run in your browser with sample data.</p>
             <nav className="project-index" aria-label="Jump to a project">
-              {[lsm, ledger, utter, kaleido, peeler].map(p => (
+              {[utter, ledger, lsm, kaleido, peeler].map(p => (
                 <a key={p.name} href={`#${p.name.toLowerCase().replaceAll(" ", "-")}`}>{p.name} ↓</a>
               ))}
             </nav>
-            <Feature p={lsm}>
-              <LsmPlayground />
+            <Feature p={utter}>
+              <Screens p={utter} />
             </Feature>
             <Feature p={ledger}>
               <LedgerFlow />
             </Feature>
-            <Feature p={utter}>
-              <Screens p={utter} />
+            <Feature p={lsm}>
+              <LsmPlayground />
             </Feature>
             <Feature p={kaleido}>
               <AppWindow p={kaleido} />
@@ -233,26 +228,13 @@ export default function Home() {
               ))}
             </div>
 
-            <h3 className="sub-h">Competitive programming &amp; awards</h3>
-            <div className="ach">
-              {achievements.map((a) => {
-                const inner = (
-                  <>
-                    <b>{a.value}</b>
-                    <span>{a.label}</span>
-                    {a.sub && <small>{a.sub}</small>}
-                  </>
-                );
-                return a.href ? (
-                  <a key={a.label} href={a.href} target="_blank" rel="noopener">
-                    {inner}
-                  </a>
-                ) : (
-                  <div key={a.label} className="a">
-                    {inner}
-                  </div>
-                );
-              })}
+            <h3 className="sub-h">Competitive programming</h3>
+            <div className="links">
+              {codingProfiles.map((p) => (
+                <a className="btn btn-sm" key={p.href} href={p.href} target="_blank" rel="noopener">
+                  {p.label} ↗
+                </a>
+              ))}
             </div>
           </div>
         </section>

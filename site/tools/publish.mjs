@@ -1,6 +1,6 @@
 // Copies the static export (site/out) to the repo root, which GitHub Actions deploys to Pages.
 // Files from the previous publish are listed in .published.json and removed first, so stale
-// build chunks don't pile up. Nothing else at the root is touched.
+// build chunks don't pile up. Keep the archived download in sync with the main résumé.
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,5 +32,6 @@ for (const dir of new Set(previous.map((f) => f.split("/")[0]))) {
 
 const files = walk(out);
 for (const file of files) cpSync(join(out, file), join(root, file));
+cpSync(join(out, "resume.pdf"), join(root, "old-portfolio/assets/resume/resume.pdf"));
 writeFileSync(manifest, JSON.stringify(files.sort(), null, 2) + "\n");
 console.log(`Published ${files.length} files to the repo root.`);
